@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配置表合并工具 · Dev → Release</title>
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --primary-light: rgba(79,70,229,.08);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --bg: #f1f5f9;
+  --card: #fff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --new-bg: #dcfce7;
+  --new-border: #86efac;
+  --mod-bg: #fef9c3;
+  --mod-cell: #fde68a;
+  --radius: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+a{color:var(--primary)}
+
+/* ---- Header ---- */
+.hd{background:var(--primary);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hd-icon{font-size:1.6rem}
+.hd h1{font-size:1.1rem;font-weight:700}
+.hd p{font-size:.8rem;opacity:.75;margin-top:2px}
+
+/* ---- Container & Cards ---- */
+.container{max-width:1200px;margin:0 auto;padding:24px 20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-title{font-size:.95rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.step{background:var(--primary);color:#fff;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ---- Forms ---- */
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
+.field label{font-size:.8rem;font-weight:600;color:var(--muted)}
+input[type=text],select{padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:.875rem;color:var(--text);background:#fff;outline:none;transition:border .15s,box-shadow .15s;width:100%}
+input[type=text]:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.hint{font-size:.75rem;color:var(--muted);margin-top:3px}
+
+/* ---- Buttons ---- */
+.btn{padding:8px 18px;border:none;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:not(:disabled):hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:not(:disabled):hover{filter:brightness(.9)}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.btn-danger{background:var(--danger);color:#fff}
+
+/* ---- Alerts ---- */
+.alert{padding:10px 14px;border-radius:8px;font-size:.85rem;display:flex;align-items:flex-start;gap:8px;margin-top:12px}
+.alert-success{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.alert-info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.alert-warn{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
+
+/* ---- Sheet tag checkboxes ---- */
+.sheet-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sheet-tag{display:flex;align-items:center;gap:6px;padding:5px 13px;background:#f8fafc;border:1.5px solid var(--border);border-radius:20px;cursor:pointer;font-size:.85rem;transition:all .15s;user-select:none}
+.sheet-tag.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
+.sheet-tag input{cursor:pointer}
+
+/* ---- Summary stats ---- */
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px 18px;flex:1;min-width:100px}
+.stat-n{font-size:1.6rem;font-weight:800}
+.stat-l{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+/* ---- Actions bar ---- */
+.act-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}
+.act-bar .spacer{flex:1}
+#sel-count{font-size:.8rem;color:var(--muted)}
+
+/* ---- Diff table ---- */
+.diff-section{margin-bottom:28px}
+.diff-section-title{font-size:.9rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.badge{padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700}
+.badge-new{background:#dcfce7;color:#15803d}
+.badge-mod{background:#fef9c3;color:#a16207}
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table.diff{width:100%;border-collapse:collapse;font-size:.78rem}
+table.diff th{background:#f8fafc;padding:7px 12px;text-align:left;font-weight:700;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)}
+table.diff td{padding:5px 11px;border-bottom:1px solid #f1f5f9;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+table.diff tr:last-child td{border-bottom:none}
+table.diff tr.r-new{background:var(--new-bg)}
+table.diff tr.r-mod{background:var(--mod-bg)}
+table.diff td.c-mod{background:var(--mod-cell)}
+.cmp{display:flex;flex-direction:column;gap:1px}
+.cmp-old{color:#dc2626;text-decoration:line-through;font-size:.72rem}
+.cmp-new{color:#15803d;font-size:.72rem}
+.sbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.sbadge-new{background:#dcfce7;color:#15803d}
+.sbadge-mod{background:#fef9c3;color:#a16207}
+.no-diff{text-align:center;padding:48px;color:var(--muted)}
+.no-diff .icon{font-size:2.5rem;margin-bottom:8px}
+
+/* ---- Log ---- */
+.log-box{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:12px 16px;font-family:'Courier New',monospace;font-size:.78rem;max-height:220px;overflow-y:auto;margin-top:12px;line-height:1.7}
+.log-box .ok{color:#4ade80}.log-box .err{color:#f87171}.log-box .inf{color:#60a5fa}
+
+/* ---- Loading ---- */
+.loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;padding:12px 0}
+.spin{width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .55s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.hidden{display:none!important}
+@media(max-width:640px){.container{padding:12px}.row{flex-direction:column}.field{min-width:unset}}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-icon">⚙️</div>
+  <div>
+    <h1>配置表合并工具</h1>
+    <p>Google Sheets · Dev → Release 自动比对与合并</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Step 1: Auth -->
+  <div class="card" id="card-auth">
+    <div class="card-title"><span class="step">1</span>Google OAuth 授权</div>
+    <div class="row">
+      <div class="field" style="max-width:500px">
+        <label>OAuth 2.0 Client ID</label>
+        <input type="text" id="client-id" placeholder="xxxx.apps.googleusercontent.com">
+        <div class="hint">
+          前往 <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a>
+          → 凭据 → 创建 OAuth 2.0 客户端 ID（类型选「网页应用」，授权的 JavaScript 来源填当前页面地址）
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-auth" onclick="handleAuth()">授权登录</button>
+    </div>
+    <div id="auth-msg"></div>
+  </div>
+
+  <!-- Step 2: Sheet Config -->
+  <div class="card hidden" id="card-config">
+    <div class="card-title"><span class="step">2</span>表格配置</div>
+    <div class="row">
+      <div class="field">
+        <label>Dev 表格 URL 或 Spreadsheet ID</label>
+        <input type="text" id="dev-id" placeholder="粘贴完整 URL 或 ID">
+      </div>
+      <div class="field">
+        <label>Release 表格 URL 或 Spreadsheet ID</label>
+        <input type="text" id="rel-id" placeholder="粘贴完整 URL 或 ID">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="field" style="max-width:180px">
+        <label>Key 列（行唯一标识）</label>
+        <select id="key-col">
+          <option value="0">A 列</option><option value="1">B 列</option>
+          <option value="2">C 列</option><option value="3">D 列</option>
+          <option value="4">E 列</option><option value="5">F 列</option>
+        </select>
+        <div class="hint">用于匹配两表对应行的列</div>
+      </div>
+      <div style="align-self:flex-end;padding-bottom:22px">
+        <button class="btn btn-primary" onclick="loadSheets()">加载表格信息</button>
+      </div>
+    </div>
+    <div id="load-msg"></div>
+  </div>
+
+  <!-- Step 3: Sheet Selection -->
+  <div class="card hidden" id="card-sheets">
+    <div class="card-title"><span class="step">3</span>选择要比对的标签页</div>
+    <div id="sheets-info"></div>
+    <div id="sheet-list"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="toggleAllSheets(true)">全选</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleAllSheets(false)">取消全选</button>
+      <button class="btn btn-primary" style="margin-left:4px" onclick="startCompare()">开始比对</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Results -->
+  <div class="card hidden" id="card-results">
+    <div class="card-title"><span class="step">4</span>差异结果 &amp; 合并</div>
+    <div id="stats-row" class="stats"></div>
+    <div class="act-bar">
+      <button class="btn btn-outline btn-sm" onclick="selectAll(true)">全选</button>
+      <button class="btn btn-outline btn-sm" onclick="selectAll(false)">取消全选</button>
+      <button class="btn btn-outline btn-sm" onclick="selectByType('new')">只选新增</button>
+      <button class="btn btn-outline btn-sm" onclick="selectByType('modified')">只选修改</button>
+      <span id="sel-count"></span>
+      <div class="spacer"></div>
+      <button class="btn btn-success" id="merge-btn" onclick="executeMerge()" disabled>
+        ▶ 合并选中项到 Release
+      </button>
+    </div>
+    <div id="diff-content"></div>
+    <div id="merge-log-wrap" class="hidden">
+      <div style="font-weight:700;margin-top:16px;margin-bottom:6px">执行日志</div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Google APIs (loaded async) -->
+<script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="gsiLoaded()"></script>
+
+<script>
+/* ===== State ===== */
+const S = {
+  gapiReady: false,
+  gsiReady: false,
+  tokenClient: null,
+  devId: null,
+  relId: null,
+  keyCol: 0,
+  commonSheets: [],
+  changes: [],   // [{sheetName, type, keyValue, header, devRow, releaseRow, releaseRowIndex, changedCells, selected}]
+};
+
+/* ===== Google API Init ===== */
+function gapiLoaded() {
+  gapi.load('client', async () => {
+    try {
+      await gapi.client.load('https://sheets.googleapis.com/$discovery/rest?version=v4');
+    } catch(e) {
+      // fallback: load by name
+      await gapi.client.load('sheets', 'v4');
+    }
+    S.gapiReady = true;
+    checkAPIsReady();
+  });
+}
+
+function gsiLoaded() {
+  S.gsiReady = true;
+  checkAPIsReady();
+}
+
+function checkAPIsReady() {
+  if (S.gapiReady && S.gsiReady) {
+    // APIs ready; nothing special needed until user clicks auth
+  }
+}
+
+/* ===== Auth ===== */
+function handleAuth() {
+  const clientId = document.getElementById('client-id').value.trim();
+  if (!clientId) { showMsg('auth-msg', 'error', '请输入 Client ID'); return; }
+  if (!S.gapiReady || !S.gsiReady) { showMsg('auth-msg', 'warn', 'Google API 尚未加载完毕，请稍候再试'); return; }
+
+  S.tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: 'https://www.googleapis.com/auth/spreadsheets',
+    callback: (resp) => {
+      if (resp.error) { showMsg('auth-msg', 'error', '授权失败：' + resp.error); return; }
+      gapi.client.setToken({ access_token: resp.access_token });
+      showMsg('auth-msg', 'success', '✅ 授权成功！');
+      document.getElementById('card-config').classList.remove('hidden');
+    },
+  });
+  S.tokenClient.requestAccessToken();
+}
+
+/* ===== Utils ===== */
+function extractId(input) {
+  const m = input.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : input.trim();
+}
+
+function colLetter(idx) {
+  let r = '', n = idx + 1;
+  while (n > 0) { r = String.fromCharCode(64 + ((n - 1) % 26 + 1)) + r; n = Math.floor((n - 1) / 26); }
+  return r;
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showMsg(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `alert alert-${type}`;
+  el.innerHTML = msg;
+  el.classList.remove('hidden');
+}
+
+function showLoading(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = `<div class="loading"><div class="spin"></div>${msg}</div>`;
+  el.classList.remove('hidden');
+}
+
+function clearEl(id) {
+  const el = document.getElementById(id);
+  if (el) { el.innerHTML = ''; el.className = ''; }
+}
+
+/* ===== Sheets API wrappers ===== */
+async function apiGetMeta(spreadsheetId) {
+  const r = await gapi.client.sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
+  return r.result;
+}
+
+async function apiGetValues(spreadsheetId, sheetName) {
+  const r = await gapi.client.sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: `'${sheetName.replace(/'/g, "''")}'`,
+  });
+  return r.result.values || [];
+}
+
+async function apiBatchUpdate(spreadsheetId, data) {
+  await gapi.client.sheets.spreadsheets.values.batchUpdate({
+    spreadsheetId,
+    resource: { valueInputOption: 'RAW', data },
+  });
+}
+
+async function apiAppend(spreadsheetId, sheetName, values) {
+  await gapi.client.sheets.spreadsheets.values.append({
+    spreadsheetId,
+    range: `'${sheetName.replace(/'/g, "''")}' !A:A`,
+    valueInputOption: 'RAW',
+    insertDataOption: 'INSERT_ROWS',
+    resource: { values },
+  });
+}
+
+/* ===== Step 2: Load sheets ===== */
+async function loadSheets() {
+  const devInput = document.getElementById('dev-id').value.trim();
+  const relInput = document.getElementById('rel-id').value.trim();
+  if (!devInput || !relInput) { showMsg('load-msg', 'error', '请填写 Dev 和 Release 表格地址'); return; }
+
+  S.devId = extractId(devInput);
+  S.relId = extractId(relInput);
+  S.keyCol = parseInt(document.getElementById('key-col').value);
+
+  showLoading('load-msg', '正在加载表格信息…');
+
+  try {
+    const [devMeta, relMeta] = await Promise.all([apiGetMeta(S.devId), apiGetMeta(S.relId)]);
+    const devSheets = devMeta.sheets.map(s => s.properties.title);
+    const relSheets  = relMeta.sheets.map(s => s.properties.title);
+
+    S.commonSheets = devSheets.filter(s => relSheets.includes(s));
+    const devOnly  = devSheets.filter(s => !relSheets.includes(s));
+    const relOnly  = relSheets.filter(s => !devSheets.includes(s));
+
+    let info = `Dev 共 <b>${devSheets.length}</b> 个标签页，Release 共 <b>${relSheets.length}</b> 个，可比对 <b>${S.commonSheets.length}</b> 个`;
+    if (devOnly.length)  info += `<br>⚠️ 仅 Dev 存在（跳过）：${devOnly.join('、')}`;
+    if (relOnly.length)  info += `<br>ℹ️ 仅 Release 存在：${relOnly.join('、')}`;
+
+    showMsg('sheets-info', 'info', info);
+
+    // Render checkboxes
+    document.getElementById('sheet-list').innerHTML = `<div class="sheet-list">${
+      S.commonSheets.map((s, i) => `
+        <label class="sheet-tag on" id="stag-${i}" onclick="toggleTag(${i})">
+          <input type="checkbox" name="sheet" value="${esc(s)}" checked style="pointer-events:none">
+          ${esc(s)}
+        </label>`).join('')
+    }</div>`;
+
+    document.getElementById('card-sheets').classList.remove('hidden');
+    showMsg('load-msg', 'success', '✅ 表格加载成功');
+  } catch(e) {
+    showMsg('load-msg', 'error', '加载失败：' + e.message);
+  }
+}
+
+function toggleTag(i) {
+  const cb = document.querySelector(`#stag-${i} input`);
+  cb.checked = !cb.checked;
+  document.getElementById(`stag-${i}`).classList.toggle('on', cb.checked);
+}
+
+function toggleAllSheets(on) {
+  S.commonSheets.forEach((_, i) => {
+    const cb = document.querySelector(`#stag-${i} input`);
+    if (cb) { cb.checked = on; document.getElementById(`stag-${i}`).classList.toggle('on', on); }
+  });
+}
+
+/* ===== Step 3: Compare ===== */
+async function startCompare() {
+  const selected = [...document.querySelectorAll('input[name="sheet"]:checked')].map(c => c.value);
+  if (!selected.length) { alert('请至少选择一个标签页'); return; }
+
+  document.getElementById('card-results').classList.remove('hidden');
+  document.getElementById('diff-content').innerHTML = '<div class="loading"><div class="spin"></div>正在比对数据，请稍候…</div>';
+  document.getElementById('stats-row').innerHTML = '';
+  document.getElementById('merge-log-wrap').classList.add('hidden');
+  document.getElementById('merge-btn').disabled = true;
+  S.changes = [];
+
+  try {
+    for (const name of selected) {
+      const [devData, relData] = await Promise.all([
+        apiGetValues(S.devId, name),
+        apiGetValues(S.relId, name),
+      ]);
+      S.changes.push(...compareSheet(devData, relData, S.keyCol, name));
+    }
+    renderResults();
+  } catch(e) {
+    document.getElementById('diff-content').innerHTML =
+      `<div class="alert alert-error">比对失败：${esc(e.message)}</div>`;
+  }
+}
+
+function compareSheet(devRows, relRows, keyCol, sheetName) {
+  if (!devRows.length) return [];
+  const header = devRows[0];
+  const changes = [];
+
+  // Build release index: key → {rowIndex (1-based in array), rowData}
+  const relMap = new Map();
+  for (let i = 1; i < relRows.length; i++) {
+    const key = String(relRows[i]?.[keyCol] ?? '').trim();
+    if (key) relMap.set(key, { rowIndex: i, rowData: relRows[i] });
+  }
+
+  for (let i = 1; i < devRows.length; i++) {
+    const devRow = devRows[i];
+    const key = String(devRow?.[keyCol] ?? '').trim();
+    if (!key) continue;
+
+    const relEntry = relMap.get(key);
+    if (!relEntry) {
+      changes.push({ sheetName, type: 'new', keyValue: key, header, devRow, releaseRow: null, releaseRowIndex: null, changedCells: [], selected: true });
+    } else {
+      const changedCells = [];
+      const len = Math.max(devRow.length, relEntry.rowData.length, header.length);
+      for (let c = 0; c < len; c++) {
+        if (String(devRow[c] ?? '') !== String(relEntry.rowData[c] ?? '')) changedCells.push(c);
+      }
+      if (changedCells.length) {
+        changes.push({ sheetName, type: 'modified', keyValue: key, header, devRow, releaseRow: relEntry.rowData, releaseRowIndex: relEntry.rowIndex, changedCells, selected: true });
+      }
+    }
+  }
+  return changes;
+}
+
+/* ===== Render Results ===== */
+function renderResults() {
+  const newCnt = S.changes.filter(c => c.type === 'new').length;
+  const modCnt = S.changes.filter(c => c.type === 'modified').length;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat"><div class="stat-n" style="color:var(--success)">${newCnt}</div><div class="stat-l">新增行</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--warning)">${modCnt}</div><div class="stat-l">修改行</div></div>
+    <div class="stat"><div class="stat-n">${newCnt + modCnt}</div><div class="stat-l">总变更</div></div>
+  `;
+
+  if (!S.changes.length) {
+    document.getElementById('diff-content').innerHTML = `
+      <div class="no-diff"><div class="icon">✅</div><div>两套表格完全一致，无需合并！</div></div>`;
+    updateSelCount();
+    return;
+  }
+
+  // Group by sheet
+  const bySheet = {};
+  S.changes.forEach(c => (bySheet[c.sheetName] = bySheet[c.sheetName] || []).push(c));
+
+  let html = '';
+  for (const [name, list] of Object.entries(bySheet)) {
+    const nw = list.filter(c => c.type === 'new').length;
+    const md = list.filter(c => c.type === 'modified').length;
+    html += `
+      <div class="diff-section">
+        <div class="diff-section-title">
+          📋 ${esc(name)}
+          ${nw ? `<span class="badge badge-new">+${nw} 新增</span>` : ''}
+          ${md ? `<span class="badge badge-mod">~${md} 修改</span>` : ''}
+        </div>
+        <div class="tbl-wrap">
+          <table class="diff">
+            <thead><tr>
+              <th style="width:36px"><input type="checkbox" title="全选此表" checked onchange="selectSheet('${esc(name)}',this.checked)"></th>
+              <th>状态</th>
+              ${list[0].header.map((h,i) => `<th title="${esc(h)}">${esc(h) || colLetter(i)}</th>`).join('')}
+            </tr></thead>
+            <tbody>${list.map(c => renderRow(c)).join('')}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('diff-content').innerHTML = html;
+  document.getElementById('merge-btn').disabled = false;
+  updateSelCount();
+}
+
+function renderRow(c) {
+  const idx = S.changes.indexOf(c);
+  const cls = c.type === 'new' ? 'r-new' : 'r-mod';
+  const badge = c.type === 'new'
+    ? '<span class="sbadge sbadge-new">🟢 新增</span>'
+    : '<span class="sbadge sbadge-mod">🟡 修改</span>';
+
+  const cells = c.header.map((_, ci) => {
+    const dv = esc(c.devRow[ci] ?? '');
+    if (c.type === 'modified' && c.changedCells.includes(ci)) {
+      const rv = esc(c.releaseRow[ci] ?? '');
+      return `<td class="c-mod" title="Release: ${rv}&#10;Dev: ${dv}">
+        <div class="cmp"><span class="cmp-old">${rv || '(空)'}</span><span class="cmp-new">${dv || '(空)'}</span></div>
+      </td>`;
+    }
+    return `<td title="${dv}">${dv}</td>`;
+  }).join('');
+
+  return `<tr class="${cls}">
+    <td style="text-align:center"><input type="checkbox" class="chk" data-i="${idx}" ${c.selected?'checked':''} onchange="toggleOne(${idx},this.checked)"></td>
+    <td>${badge}</td>
+    ${cells}
+  </tr>`;
+}
+
+/* ===== Selection helpers ===== */
+function toggleOne(idx, v) { S.changes[idx].selected = v; updateSelCount(); }
+
+function selectAll(v) {
+  S.changes.forEach(c => c.selected = v);
+  document.querySelectorAll('.chk').forEach(cb => cb.checked = v);
+  document.querySelectorAll('thead input[type=checkbox]').forEach(cb => cb.checked = v);
+  updateSelCount();
+}
+
+function selectByType(type) {
+  S.changes.forEach(c => c.selected = c.type === type);
+  document.querySelectorAll('.chk').forEach(cb => cb.checked = S.changes[+cb.dataset.i]?.selected);
+  updateSelCount();
+}
+
+function selectSheet(name, v) {
+  S.changes.filter(c => c.sheetName === name).forEach(c => {
+    c.selected = v;
+    const i = S.changes.indexOf(c);
+    const cb = document.querySelector(`.chk[data-i="${i}"]`);
+    if (cb) cb.checked = v;
+  });
+  updateSelCount();
+}
+
+function updateSelCount() {
+  const sel = S.changes.filter(c => c.selected).length;
+  document.getElementById('sel-count').textContent = `已选 ${sel} / ${S.changes.length} 项`;
+}
+
+/* ===== Step 4: Merge ===== */
+async function executeMerge() {
+  const toMerge = S.changes.filter(c => c.selected);
+  if (!toMerge.length) { alert('请选择至少一项变更'); return; }
+
+  const newCnt = toMerge.filter(c => c.type === 'new').length;
+  const modCnt = toMerge.filter(c => c.type === 'modified').length;
+  if (!confirm(
+    `即将合并到 Release 表格：\n\n  🟢 新增 ${newCnt} 行\n  🟡 修改 ${modCnt} 行\n\n` +
+    `此操作将直接写入 Release 表格，建议操作前先备份。\n\n确认继续吗？`
+  )) return;
+
+  const logWrap = document.getElementById('merge-log-wrap');
+  const logBox  = document.getElementById('log-box');
+  logWrap.classList.remove('hidden');
+  logBox.innerHTML = '';
+  document.getElementById('merge-btn').disabled = true;
+
+  const log = (msg, cls = 'inf') => {
+    logBox.innerHTML += `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+    logBox.scrollTop = logBox.scrollHeight;
+  };
+
+  log(`开始合并，共 ${toMerge.length} 项…`);
+
+  // Group by sheet
+  const bySheet = {};
+  toMerge.forEach(c => {
+    bySheet[c.sheetName] = bySheet[c.sheetName] || { mod: [], new: [] };
+    bySheet[c.sheetName][c.type === 'new' ? 'new' : 'mod'].push(c);
+  });
+
+  let errCount = 0;
+
+  for (const [sheetName, { mod, new: nw }] of Object.entries(bySheet)) {
+    log(`处理标签页：${sheetName}`);
+
+    // --- Batch update modified rows ---
+    if (mod.length) {
+      try {
+        const data = mod.map(c => {
+          // releaseRowIndex is array index (1-based, skipped header), sheet row = releaseRowIndex + 1
+          const sheetRow = c.releaseRowIndex + 1;
+          const vals = c.header.map((_, ci) => c.devRow[ci] ?? '');
+          return { range: `'${sheetName.replace(/'/g,"''")}' !A${sheetRow}`, values: [vals] };
+        });
+        await apiBatchUpdate(S.relId, data);
+        log(`✓ 已更新 ${mod.length} 行修改数据`, 'ok');
+      } catch(e) {
+        log(`✗ 更新修改数据失败：${e.message}`, 'err');
+        errCount++;
+      }
+    }
+
+    // --- Append new rows ---
+    if (nw.length) {
+      try {
+        const rows = nw.map(c => c.header.map((_, ci) => c.devRow[ci] ?? ''));
+        await apiAppend(S.relId, sheetName, rows);
+        log(`✓ 已追加 ${nw.length} 行新数据`, 'ok');
+      } catch(e) {
+        log(`✗ 追加新行失败：${e.message}`, 'err');
+        errCount++;
+      }
+    }
+  }
+
+  if (errCount === 0) {
+    log(`🎉 合并完成，全部成功！`, 'ok');
+    setTimeout(() => {
+      if (confirm('合并成功！是否重新比对以验证结果？')) startCompare();
+    }, 400);
+  } else {
+    log(`⚠️ 合并完成，但有 ${errCount} 个错误，请检查上方日志`, 'err');
+  }
+
+  document.getElementById('merge-btn').disabled = false;
+}
+</script>
+</body>
+</html>
