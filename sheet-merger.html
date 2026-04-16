@@ -254,12 +254,39 @@ const S = {
 
 let cfgIdSeq = 0;
 
+/* ===== Token Persistence ===== */
+function saveToken(resp, clientId) {
+  const expiry = Date.now() + ((resp.expires_in || 3600) - 120) * 1000; // 2min buffer
+  localStorage.setItem('sheet-merger-token', JSON.stringify({
+    access_token: resp.access_token, expiry, client_id: clientId
+  }));
+}
+function getSavedToken() {
+  try {
+    const t = JSON.parse(localStorage.getItem('sheet-merger-token') || 'null');
+    if (t && t.expiry > Date.now()) return t;
+  } catch(e) {}
+  return null;
+}
+function clearToken() { localStorage.removeItem('sheet-merger-token'); }
+
+function applyToken(token) {
+  if (window.gapi && gapi.client) gapi.client.setToken({ access_token: token });
+  else S._pendingToken = token; // apply after gapi ready
+}
+function showAuthOk(expiry) {
+  const mins = Math.round((expiry - Date.now()) / 60000);
+  showMsg('auth-msg', 'success', `✅ 已登录（Token 还有约 ${mins} 分钟有效，到期后需重新授权）`);
+}
+
 /* ===== Google API Init ===== */
 function gapiLoaded() {
   gapi.load('client', async () => {
     try { await gapi.client.load('https://sheets.googleapis.com/$discovery/rest?version=v4'); }
     catch(e) { await gapi.client.load('sheets', 'v4'); }
     S.gapiReady = true;
+    // Apply pending token saved before gapi was ready
+    if (S._pendingToken) { gapi.client.setToken({ access_token: S._pendingToken }); S._pendingToken = null; }
   });
 }
 function gsiLoaded() { S.gsiReady = true; }
@@ -276,7 +303,9 @@ function handleAuth() {
     callback: (resp) => {
       if (resp.error) { showMsg('auth-msg', 'error', '授权失败：' + resp.error); return; }
       gapi.client.setToken({ access_token: resp.access_token });
-      showMsg('auth-msg', 'success', '✅ 授权成功！');
+      saveToken(resp, clientId);
+      const expiry = Date.now() + ((resp.expires_in || 3600) - 120) * 1000;
+      showAuthOk(expiry);
       document.getElementById('card-config').classList.remove('hidden');
     },
   });
@@ -388,6 +417,7 @@ function removeCfgRow(btn) {
     return;
   }
   tr.remove();
+  scheduleAutoSave();
 }
 
 function getCfgRows() {
@@ -400,7 +430,18 @@ function getCfgRows() {
   })).filter(c => c.devUrl || c.relUrl);
 }
 
+// Debounced auto-save (triggered by any input change in config table)
+let _saveTimer = null;
+function scheduleAutoSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    const configs = getCfgRows();
+    localStorage.setItem('sheet-merger-configs', JSON.stringify(configs));
+  }, 800);
+}
+
 function saveConfigs() {
+  clearTimeout(_saveTimer);
   const configs = getCfgRows();
   localStorage.setItem('sheet-merger-configs', JSON.stringify(configs));
   showMsg('load-msg', 'success', '✅ 配置已保存');
@@ -416,10 +457,22 @@ function loadSavedConfigs() {
     const saved = JSON.parse(localStorage.getItem('sheet-merger-configs') || 'null');
     if (saved && saved.length) {
       saved.forEach(c => addCfgRow(c));
-      return;
+    } else {
+      addCfgRow(); // default empty row
     }
-  } catch(e) {}
-  addCfgRow(); // default empty row
+  } catch(e) { addCfgRow(); }
+
+  // Auto-save on any input change in config table
+  document.getElementById('cfg-tbody').addEventListener('input', scheduleAutoSave);
+  document.getElementById('cfg-tbody').addEventListener('change', scheduleAutoSave);
+
+  // Try restore saved token → auto-show config card
+  const tokenData = getSavedToken();
+  if (tokenData) {
+    applyToken(tokenData.access_token);
+    showAuthOk(tokenData.expiry);
+    document.getElementById('card-config').classList.remove('hidden');
+  }
 }
 
 /* ===== API wrappers ===== */
@@ -790,6 +843,11 @@ async function executeMerge() {
 
 /* ===== Init ===== */
 document.addEventListener('DOMContentLoaded', loadSavedConfigs);
+// Save configs on page close/refresh as a last resort
+window.addEventListener('beforeunload', () => {
+  const configs = getCfgRows();
+  if (configs.length) localStorage.setItem('sheet-merger-configs', JSON.stringify(configs));
+});
 </script>
 </body>
 </html>
