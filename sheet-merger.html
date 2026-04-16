@@ -18,7 +18,6 @@
   --text: #1e293b;
   --muted: #64748b;
   --new-bg: #dcfce7;
-  --new-border: #86efac;
   --mod-bg: #fef9c3;
   --mod-cell: #fde68a;
   --radius: 10px;
@@ -27,68 +26,97 @@
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
 a{color:var(--primary)}
 
-/* ---- Header ---- */
+/* Header */
 .hd{background:var(--primary);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .hd-icon{font-size:1.6rem}
 .hd h1{font-size:1.1rem;font-weight:700}
 .hd p{font-size:.8rem;opacity:.75;margin-top:2px}
 
-/* ---- Container & Cards ---- */
-.container{max-width:1200px;margin:0 auto;padding:24px 20px}
+/* Cards */
+.container{max-width:1260px;margin:0 auto;padding:24px 20px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .card-title{font-size:.95rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px}
 .step{background:var(--primary);color:#fff;width:22px;height:22px;border-radius:50%;font-size:.7rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 
-/* ---- Forms ---- */
+/* Forms */
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:180px}
 .field label{font-size:.8rem;font-weight:600;color:var(--muted)}
 input[type=text],select{padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:.875rem;color:var(--text);background:#fff;outline:none;transition:border .15s,box-shadow .15s;width:100%}
 input[type=text]:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
 .hint{font-size:.75rem;color:var(--muted);margin-top:3px}
 
-/* ---- Buttons ---- */
+/* Buttons */
 .btn{padding:8px 18px;border:none;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-primary:not(:disabled):hover{background:var(--primary-dark)}
-.btn-success{background:var(--success);color:#fff}
-.btn-success:not(:disabled):hover{filter:brightness(.9)}
-.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
-.btn-outline:hover{background:var(--primary-light)}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:not(:disabled):hover{background:var(--primary-dark)}
+.btn-success{background:var(--success);color:#fff}.btn-success:not(:disabled):hover{filter:brightness(.9)}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}.btn-outline:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:#94a3b8}
+.btn-danger-ghost{background:transparent;color:var(--danger);border:1px solid #fca5a5}.btn-danger-ghost:hover{background:#fee2e2}
 .btn-sm{padding:5px 12px;font-size:.78rem}
-.btn-danger{background:var(--danger);color:#fff}
+.btn-xs{padding:3px 8px;font-size:.72rem;border-radius:5px}
 
-/* ---- Alerts ---- */
+/* Alerts */
 .alert{padding:10px 14px;border-radius:8px;font-size:.85rem;display:flex;align-items:flex-start;gap:8px;margin-top:12px}
 .alert-success{background:#dcfce7;color:#166534;border:1px solid #86efac}
 .alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
 .alert-info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
 .alert-warn{background:#fef9c3;color:#854d0e;border:1px solid #fde047}
 
-/* ---- Sheet tag checkboxes ---- */
-.sheet-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.sheet-tag{display:flex;align-items:center;gap:6px;padding:5px 13px;background:#f8fafc;border:1.5px solid var(--border);border-radius:20px;cursor:pointer;font-size:.85rem;transition:all .15s;user-select:none}
-.sheet-tag.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
-.sheet-tag input{cursor:pointer}
+/* ===== Config Table (Step 2) ===== */
+.cfg-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:14px}
+table.cfg-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:720px}
+table.cfg-table th{background:#f8fafc;padding:8px 12px;text-align:left;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+table.cfg-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+table.cfg-table tr:last-child td{border-bottom:none}
+table.cfg-table tr:hover td{background:#fafafa}
+.cfg-table .col-name{width:130px}
+.cfg-table .col-url{min-width:220px}
+.cfg-table .col-key{width:80px}
+.cfg-table .col-act{width:42px;text-align:center}
 
-/* ---- Summary stats ---- */
+/* URL input + link button group */
+.url-grp{display:flex;gap:4px;align-items:center}
+.url-grp input{flex:1;min-width:0}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:32px;border-radius:6px;background:#f1f5f9;border:1px solid var(--border);color:var(--muted);font-size:.85rem;text-decoration:none;flex-shrink:0;transition:all .15s}
+.link-btn:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+.link-btn.disabled{pointer-events:none;opacity:.35}
+
+/* ===== Sheet Selection (Step 3) ===== */
+.pair-group{background:#fafcff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.pair-group-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pair-group-name{font-weight:700;font-size:.9rem}
+.pair-group-links{display:flex;gap:6px;margin-left:auto}
+.pair-group-links a{font-size:.75rem;padding:2px 8px;background:#f1f5f9;border:1px solid var(--border);border-radius:5px;text-decoration:none;color:var(--muted);transition:all .15s}
+.pair-group-links a:hover{background:var(--primary-light);border-color:var(--primary);color:var(--primary)}
+
+.sheet-list{display:flex;flex-wrap:wrap;gap:7px}
+.sheet-tag{display:inline-flex;align-items:center;gap:0;background:#fff;border:1.5px solid var(--border);border-radius:20px;cursor:pointer;font-size:.83rem;transition:all .15s;user-select:none;overflow:hidden}
+.sheet-tag.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
+.sheet-tag-cb{display:flex;align-items:center;padding:4px 6px 4px 11px;gap:6px}
+.sheet-tag-cb input{cursor:pointer;pointer-events:none}
+.sheet-tag-name{padding-right:4px}
+.star-btn{display:flex;align-items:center;justify-content:center;padding:4px 8px 4px 2px;background:transparent;border:none;cursor:pointer;font-size:.9rem;color:#d1d5db;transition:color .15s;line-height:1}
+.star-btn:hover{color:#f59e0b}
+.star-btn.on{color:#f59e0b}
+
+/* ===== Results (Step 4) ===== */
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .stat{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:12px 18px;flex:1;min-width:100px}
 .stat-n{font-size:1.6rem;font-weight:800}
 .stat-l{font-size:.72rem;color:var(--muted);margin-top:2px}
 
-/* ---- Actions bar ---- */
 .act-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}
 .act-bar .spacer{flex:1}
 #sel-count{font-size:.8rem;color:var(--muted)}
 
-/* ---- Diff table ---- */
 .diff-section{margin-bottom:28px}
 .diff-section-title{font-size:.9rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .badge{padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700}
 .badge-new{background:#dcfce7;color:#15803d}
 .badge-mod{background:#fef9c3;color:#a16207}
+.badge-cfg{background:#ede9fe;color:#5b21b6;font-weight:600}
 .tbl-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
 table.diff{width:100%;border-collapse:collapse;font-size:.78rem}
 table.diff th{background:#f8fafc;padding:7px 12px;text-align:left;font-weight:700;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--muted)}
@@ -106,17 +134,18 @@ table.diff td.c-mod{background:var(--mod-cell)}
 .no-diff{text-align:center;padding:48px;color:var(--muted)}
 .no-diff .icon{font-size:2.5rem;margin-bottom:8px}
 
-/* ---- Log ---- */
+/* Log */
 .log-box{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:12px 16px;font-family:'Courier New',monospace;font-size:.78rem;max-height:220px;overflow-y:auto;margin-top:12px;line-height:1.7}
 .log-box .ok{color:#4ade80}.log-box .err{color:#f87171}.log-box .inf{color:#60a5fa}
 
-/* ---- Loading ---- */
+/* Loading */
 .loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;padding:12px 0}
 .spin{width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .55s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .hidden{display:none!important}
-@media(max-width:640px){.container{padding:12px}.row{flex-direction:column}.field{min-width:unset}}
+.sep{height:1px;background:var(--border);margin:14px 0}
+@media(max-width:640px){.container{padding:12px}}
 </style>
 </head>
 <body>
@@ -138,54 +167,51 @@ table.diff td.c-mod{background:var(--mod-cell)}
       <div class="field" style="max-width:500px">
         <label>OAuth 2.0 Client ID</label>
         <input type="text" id="client-id" placeholder="xxxx.apps.googleusercontent.com">
-        <div class="hint">
-          前往 <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a>
-          → 凭据 → 创建 OAuth 2.0 客户端 ID（类型选「网页应用」，授权的 JavaScript 来源填当前页面地址）
-        </div>
+        <div class="hint">前往 <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a> → 凭据 → 创建 OAuth 2.0 客户端 ID（类型选「网页应用」）</div>
       </div>
-      <button class="btn btn-primary" id="btn-auth" onclick="handleAuth()">授权登录</button>
+      <button class="btn btn-primary" onclick="handleAuth()">授权登录</button>
     </div>
     <div id="auth-msg"></div>
   </div>
 
-  <!-- Step 2: Sheet Config -->
+  <!-- Step 2: Multi-sheet Config -->
   <div class="card hidden" id="card-config">
     <div class="card-title"><span class="step">2</span>表格配置</div>
-    <div class="row">
-      <div class="field">
-        <label>Dev 表格 URL 或 Spreadsheet ID</label>
-        <input type="text" id="dev-id" placeholder="粘贴完整 URL 或 ID">
-      </div>
-      <div class="field">
-        <label>Release 表格 URL 或 Spreadsheet ID</label>
-        <input type="text" id="rel-id" placeholder="粘贴完整 URL 或 ID">
-      </div>
+
+    <div class="cfg-table-wrap">
+      <table class="cfg-table">
+        <thead>
+          <tr>
+            <th class="col-name">配置名称</th>
+            <th class="col-url">Dev 表格</th>
+            <th class="col-url">Release 表格</th>
+            <th class="col-key">Key 列</th>
+            <th class="col-act"></th>
+          </tr>
+        </thead>
+        <tbody id="cfg-tbody"></tbody>
+      </table>
     </div>
-    <div class="row" style="margin-top:12px">
-      <div class="field" style="max-width:180px">
-        <label>Key 列（行唯一标识）</label>
-        <select id="key-col">
-          <option value="0">A 列</option><option value="1">B 列</option>
-          <option value="2">C 列</option><option value="3">D 列</option>
-          <option value="4">E 列</option><option value="5">F 列</option>
-        </select>
-        <div class="hint">用于匹配两表对应行的列</div>
-      </div>
-      <div style="align-self:flex-end;padding-bottom:22px">
-        <button class="btn btn-primary" onclick="loadSheets()">加载表格信息</button>
-      </div>
+
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="addCfgRow()">＋ 新增一行</button>
+      <button class="btn btn-ghost btn-sm" onclick="saveConfigs()">💾 保存配置</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-primary" onclick="loadAllSheets()">加载表格信息</button>
     </div>
     <div id="load-msg"></div>
   </div>
 
   <!-- Step 3: Sheet Selection -->
   <div class="card hidden" id="card-sheets">
-    <div class="card-title"><span class="step">3</span>选择要比对的标签页</div>
-    <div id="sheets-info"></div>
-    <div id="sheet-list"></div>
-    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn btn-outline btn-sm" onclick="toggleAllSheets(true)">全选</button>
-      <button class="btn btn-outline btn-sm" onclick="toggleAllSheets(false)">取消全选</button>
+    <div class="card-title">
+      <span class="step">3</span>选择要比对的标签页
+      <span style="font-size:.78rem;color:var(--muted);font-weight:400">· 点击 ☆ 可标记为默认勾选，下次加载自动勾上</span>
+    </div>
+    <div id="pairs-container"></div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="toggleAllTabs(true)">全选</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleAllTabs(false)">取消全选</button>
       <button class="btn btn-primary" style="margin-left:4px" onclick="startCompare()">开始比对</button>
     </div>
   </div>
@@ -201,9 +227,7 @@ table.diff td.c-mod{background:var(--mod-cell)}
       <button class="btn btn-outline btn-sm" onclick="selectByType('modified')">只选修改</button>
       <span id="sel-count"></span>
       <div class="spacer"></div>
-      <button class="btn btn-success" id="merge-btn" onclick="executeMerge()" disabled>
-        ▶ 合并选中项到 Release
-      </button>
+      <button class="btn btn-success" id="merge-btn" onclick="executeMerge()" disabled>▶ 合并选中项到 Release</button>
     </div>
     <div id="diff-content"></div>
     <div id="merge-log-wrap" class="hidden">
@@ -212,9 +236,8 @@ table.diff td.c-mod{background:var(--mod-cell)}
     </div>
   </div>
 
-</div><!-- /container -->
+</div>
 
-<!-- Google APIs (loaded async) -->
 <script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
 <script async defer src="https://accounts.google.com/gsi/client" onload="gsiLoaded()"></script>
 
@@ -224,44 +247,29 @@ const S = {
   gapiReady: false,
   gsiReady: false,
   tokenClient: null,
-  devId: null,
-  relId: null,
-  keyCol: 0,
-  commonSheets: [],
-  changes: [],   // [{sheetName, type, keyValue, header, devRow, releaseRow, releaseRowIndex, changedCells, selected}]
+  // loadedPairs: [{configId, configName, devId, devUrl, relId, relUrl, keyCol, commonSheets}]
+  loadedPairs: [],
+  changes: [],  // each change has {pairIdx, configName, devId, relId, sheetName, type, ...}
 };
+
+let cfgIdSeq = 0;
 
 /* ===== Google API Init ===== */
 function gapiLoaded() {
   gapi.load('client', async () => {
-    try {
-      await gapi.client.load('https://sheets.googleapis.com/$discovery/rest?version=v4');
-    } catch(e) {
-      // fallback: load by name
-      await gapi.client.load('sheets', 'v4');
-    }
+    try { await gapi.client.load('https://sheets.googleapis.com/$discovery/rest?version=v4'); }
+    catch(e) { await gapi.client.load('sheets', 'v4'); }
     S.gapiReady = true;
-    checkAPIsReady();
   });
 }
-
-function gsiLoaded() {
-  S.gsiReady = true;
-  checkAPIsReady();
-}
-
-function checkAPIsReady() {
-  if (S.gapiReady && S.gsiReady) {
-    // APIs ready; nothing special needed until user clicks auth
-  }
-}
+function gsiLoaded() { S.gsiReady = true; }
 
 /* ===== Auth ===== */
 function handleAuth() {
   const clientId = document.getElementById('client-id').value.trim();
   if (!clientId) { showMsg('auth-msg', 'error', '请输入 Client ID'); return; }
   if (!S.gapiReady || !S.gsiReady) { showMsg('auth-msg', 'warn', 'Google API 尚未加载完毕，请稍候再试'); return; }
-
+  localStorage.setItem('sheet-merger-clientid', clientId);
   S.tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: clientId,
     scope: 'https://www.googleapis.com/auth/spreadsheets',
@@ -277,47 +285,148 @@ function handleAuth() {
 
 /* ===== Utils ===== */
 function extractId(input) {
-  const m = input.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-  return m ? m[1] : input.trim();
+  const m = (input || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : (input || '').trim();
 }
-
+function makeSheetUrl(urlOrId) {
+  if (!urlOrId) return null;
+  const v = urlOrId.trim();
+  if (v.includes('docs.google.com')) return v.split('#')[0];
+  if (v.length > 10) return `https://docs.google.com/spreadsheets/d/${v}/edit`;
+  return null;
+}
 function colLetter(idx) {
   let r = '', n = idx + 1;
   while (n > 0) { r = String.fromCharCode(64 + ((n - 1) % 26 + 1)) + r; n = Math.floor((n - 1) / 26); }
   return r;
 }
-
 function esc(s) {
-  return String(s ?? '')
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-
 function showMsg(id, type, msg) {
   const el = document.getElementById(id);
   if (!el) return;
   el.className = `alert alert-${type}`;
   el.innerHTML = msg;
-  el.classList.remove('hidden');
+}
+function keyColOpts(sel) {
+  return ['A','B','C','D','E','F','G','H'].map((l,i) =>
+    `<option value="${i}" ${sel==i?'selected':''}>${l} 列</option>`).join('');
 }
 
-function showLoading(id, msg) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.innerHTML = `<div class="loading"><div class="spin"></div>${msg}</div>`;
-  el.classList.remove('hidden');
+/* ===== Default Sheets (localStorage) ===== */
+function getDefaults() {
+  try { return JSON.parse(localStorage.getItem('sheet-merger-defaults') || '{}'); } catch{ return {}; }
+}
+function isDefault(spreadsheetId, sheetName) {
+  const d = getDefaults();
+  return !!(d[spreadsheetId] && d[spreadsheetId].includes(sheetName));
+}
+function toggleDefault(btn, spreadsheetId, sheetName) {
+  const d = getDefaults();
+  if (!d[spreadsheetId]) d[spreadsheetId] = [];
+  const idx = d[spreadsheetId].indexOf(sheetName);
+  if (idx >= 0) {
+    d[spreadsheetId].splice(idx, 1);
+    btn.textContent = '☆';
+    btn.classList.remove('on');
+  } else {
+    d[spreadsheetId].push(sheetName);
+    btn.textContent = '★';
+    btn.classList.add('on');
+  }
+  localStorage.setItem('sheet-merger-defaults', JSON.stringify(d));
 }
 
-function clearEl(id) {
-  const el = document.getElementById(id);
-  if (el) { el.innerHTML = ''; el.className = ''; }
+/* ===== Config Table ===== */
+function addCfgRow(data = {}) {
+  const id = ++cfgIdSeq;
+  const keyCol = data.keyCol !== undefined ? parseInt(data.keyCol) : 0;
+  const tr = document.createElement('tr');
+  tr.dataset.id = id;
+  tr.innerHTML = `
+    <td class="col-name">
+      <input type="text" class="cfg-name" placeholder="如：道具配置" value="${esc(data.name||'')}">
+    </td>
+    <td class="col-url">
+      <div class="url-grp">
+        <input type="text" class="cfg-dev" placeholder="Dev URL 或 ID" value="${esc(data.devUrl||'')}" oninput="refreshLink(this,1)">
+        <a class="link-btn${data.devUrl?'':' disabled'}" id="lnk-dev-${id}" href="${makeSheetUrl(data.devUrl)||'#'}" target="_blank" title="打开 Dev 表格">↗</a>
+      </div>
+    </td>
+    <td class="col-url">
+      <div class="url-grp">
+        <input type="text" class="cfg-rel" placeholder="Release URL 或 ID" value="${esc(data.relUrl||'')}" oninput="refreshLink(this,2)">
+        <a class="link-btn${data.relUrl?'':' disabled'}" id="lnk-rel-${id}" href="${makeSheetUrl(data.relUrl)||'#'}" target="_blank" title="打开 Release 表格">↗</a>
+      </div>
+    </td>
+    <td class="col-key">
+      <select class="cfg-key">${keyColOpts(keyCol)}</select>
+    </td>
+    <td class="col-act">
+      <button class="btn btn-xs btn-danger-ghost" onclick="removeCfgRow(this)" title="删除此行">✕</button>
+    </td>
+  `;
+  document.getElementById('cfg-tbody').appendChild(tr);
 }
 
-/* ===== Sheets API wrappers ===== */
+function refreshLink(input, type) {
+  const tr = input.closest('tr');
+  const id = tr.dataset.id;
+  const url = makeSheetUrl(input.value);
+  const lnk = document.getElementById(type === 1 ? `lnk-dev-${id}` : `lnk-rel-${id}`);
+  if (lnk) {
+    lnk.href = url || '#';
+    lnk.classList.toggle('disabled', !url);
+  }
+}
+
+function removeCfgRow(btn) {
+  const tr = btn.closest('tr');
+  if (document.querySelectorAll('#cfg-tbody tr').length <= 1) {
+    alert('至少保留一行配置');
+    return;
+  }
+  tr.remove();
+}
+
+function getCfgRows() {
+  return [...document.querySelectorAll('#cfg-tbody tr')].map(tr => ({
+    id: tr.dataset.id,
+    name: tr.querySelector('.cfg-name').value.trim(),
+    devUrl: tr.querySelector('.cfg-dev').value.trim(),
+    relUrl: tr.querySelector('.cfg-rel').value.trim(),
+    keyCol: parseInt(tr.querySelector('.cfg-key').value),
+  })).filter(c => c.devUrl || c.relUrl);
+}
+
+function saveConfigs() {
+  const configs = getCfgRows();
+  localStorage.setItem('sheet-merger-configs', JSON.stringify(configs));
+  showMsg('load-msg', 'success', '✅ 配置已保存');
+}
+
+function loadSavedConfigs() {
+  // Restore client ID
+  const cid = localStorage.getItem('sheet-merger-clientid');
+  if (cid) document.getElementById('client-id').value = cid;
+
+  // Restore configs
+  try {
+    const saved = JSON.parse(localStorage.getItem('sheet-merger-configs') || 'null');
+    if (saved && saved.length) {
+      saved.forEach(c => addCfgRow(c));
+      return;
+    }
+  } catch(e) {}
+  addCfgRow(); // default empty row
+}
+
+/* ===== API wrappers ===== */
 async function apiGetMeta(spreadsheetId) {
   const r = await gapi.client.sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
   return r.result;
 }
-
 async function apiGetValues(spreadsheetId, sheetName) {
   const r = await gapi.client.sheets.spreadsheets.values.get({
     spreadsheetId,
@@ -325,14 +434,12 @@ async function apiGetValues(spreadsheetId, sheetName) {
   });
   return r.result.values || [];
 }
-
 async function apiBatchUpdate(spreadsheetId, data) {
   await gapi.client.sheets.spreadsheets.values.batchUpdate({
     spreadsheetId,
     resource: { valueInputOption: 'RAW', data },
   });
 }
-
 async function apiAppend(spreadsheetId, sheetName, values) {
   await gapi.client.sheets.spreadsheets.values.append({
     spreadsheetId,
@@ -343,66 +450,116 @@ async function apiAppend(spreadsheetId, sheetName, values) {
   });
 }
 
-/* ===== Step 2: Load sheets ===== */
-async function loadSheets() {
-  const devInput = document.getElementById('dev-id').value.trim();
-  const relInput = document.getElementById('rel-id').value.trim();
-  if (!devInput || !relInput) { showMsg('load-msg', 'error', '请填写 Dev 和 Release 表格地址'); return; }
+/* ===== Step 2: Load All Sheets ===== */
+async function loadAllSheets() {
+  const rows = getCfgRows();
+  if (!rows.length) { showMsg('load-msg', 'error', '请至少填写一行配置'); return; }
 
-  S.devId = extractId(devInput);
-  S.relId = extractId(relInput);
-  S.keyCol = parseInt(document.getElementById('key-col').value);
+  showMsg('load-msg', 'info', '<div class="loading"><div class="spin"></div>正在加载表格信息…</div>');
+  S.loadedPairs = [];
 
-  showLoading('load-msg', '正在加载表格信息…');
-
-  try {
-    const [devMeta, relMeta] = await Promise.all([apiGetMeta(S.devId), apiGetMeta(S.relId)]);
+  const results = await Promise.allSettled(rows.map(async (cfg, i) => {
+    const devId = extractId(cfg.devUrl);
+    const relId = extractId(cfg.relUrl);
+    if (!devId || !relId) throw new Error('URL/ID 不能为空');
+    const [devMeta, relMeta] = await Promise.all([apiGetMeta(devId), apiGetMeta(relId)]);
     const devSheets = devMeta.sheets.map(s => s.properties.title);
-    const relSheets  = relMeta.sheets.map(s => s.properties.title);
+    const relSheets = relMeta.sheets.map(s => s.properties.title);
+    const common = devSheets.filter(s => relSheets.includes(s));
+    return { configId: cfg.id, configName: cfg.name || `配置 ${i+1}`, devId, relId,
+             devUrl: makeSheetUrl(cfg.devUrl), relUrl: makeSheetUrl(cfg.relUrl),
+             keyCol: cfg.keyCol, commonSheets: common,
+             devOnly: devSheets.filter(s => !relSheets.includes(s)) };
+  }));
 
-    S.commonSheets = devSheets.filter(s => relSheets.includes(s));
-    const devOnly  = devSheets.filter(s => !relSheets.includes(s));
-    const relOnly  = relSheets.filter(s => !devSheets.includes(s));
+  let ok = 0, errors = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') { S.loadedPairs.push(r.value); ok++; }
+    else errors.push(`第 ${i+1} 行：${r.reason?.message || r.reason}`);
+  });
 
-    let info = `Dev 共 <b>${devSheets.length}</b> 个标签页，Release 共 <b>${relSheets.length}</b> 个，可比对 <b>${S.commonSheets.length}</b> 个`;
-    if (devOnly.length)  info += `<br>⚠️ 仅 Dev 存在（跳过）：${devOnly.join('、')}`;
-    if (relOnly.length)  info += `<br>ℹ️ 仅 Release 存在：${relOnly.join('、')}`;
+  if (errors.length) {
+    showMsg('load-msg', 'error', errors.join('<br>'));
+  } else {
+    showMsg('load-msg', 'success', `✅ 加载成功，共 ${ok} 组表格`);
+  }
 
-    showMsg('sheets-info', 'info', info);
-
-    // Render checkboxes
-    document.getElementById('sheet-list').innerHTML = `<div class="sheet-list">${
-      S.commonSheets.map((s, i) => `
-        <label class="sheet-tag on" id="stag-${i}" onclick="toggleTag(${i})">
-          <input type="checkbox" name="sheet" value="${esc(s)}" checked style="pointer-events:none">
-          ${esc(s)}
-        </label>`).join('')
-    }</div>`;
-
+  if (S.loadedPairs.length) {
+    renderPairTabs();
     document.getElementById('card-sheets').classList.remove('hidden');
-    showMsg('load-msg', 'success', '✅ 表格加载成功');
-  } catch(e) {
-    showMsg('load-msg', 'error', '加载失败：' + e.message);
   }
 }
 
-function toggleTag(i) {
-  const cb = document.querySelector(`#stag-${i} input`);
-  cb.checked = !cb.checked;
-  document.getElementById(`stag-${i}`).classList.toggle('on', cb.checked);
-}
+/* ===== Step 3: Render Tab Selection ===== */
+function renderPairTabs() {
+  const container = document.getElementById('pairs-container');
+  container.innerHTML = '';
 
-function toggleAllSheets(on) {
-  S.commonSheets.forEach((_, i) => {
-    const cb = document.querySelector(`#stag-${i} input`);
-    if (cb) { cb.checked = on; document.getElementById(`stag-${i}`).classList.toggle('on', on); }
+  S.loadedPairs.forEach((pair, pi) => {
+    const div = document.createElement('div');
+    div.className = 'pair-group';
+    div.dataset.pi = pi;
+
+    const devOnly = pair.devOnly?.length
+      ? `<div style="font-size:.75rem;color:var(--muted);margin-top:6px">⚠️ 仅 Dev 存在（跳过）：${pair.devOnly.join('、')}</div>` : '';
+
+    const tags = pair.commonSheets.map((s, si) => {
+      const isDef = isDefault(pair.devId, s);
+      const tagId = `stag-${pi}-${si}`;
+      return `
+        <div class="sheet-tag ${isDef ? 'on' : ''}" id="${tagId}" onclick="togglePairTag(event, '${tagId}')">
+          <div class="sheet-tag-cb">
+            <input type="checkbox" ${isDef ? 'checked' : ''} data-pi="${pi}" name="ptab" onclick="event.stopPropagation()">
+          </div>
+          <span class="sheet-tag-name">${esc(s)}</span>
+          <button class="star-btn ${isDef ? 'on' : ''}" title="${isDef ? '取消默认' : '设为默认'}"
+            onclick="event.stopPropagation(); toggleDefaultTag(this,'${esc(pair.devId)}','${esc(s)}','${tagId}')">${isDef ? '★' : '☆'}</button>
+        </div>`;
+    }).join('');
+
+    div.innerHTML = `
+      <div class="pair-group-header">
+        <span class="pair-group-name">📁 ${esc(pair.configName)}</span>
+        <span style="font-size:.78rem;color:var(--muted)">${pair.commonSheets.length} 个共同标签页</span>
+        <div class="pair-group-links">
+          ${pair.devUrl ? `<a href="${pair.devUrl}" target="_blank">Dev ↗</a>` : ''}
+          ${pair.relUrl ? `<a href="${pair.relUrl}" target="_blank">Release ↗</a>` : ''}
+        </div>
+      </div>
+      <div class="sheet-list">${tags}</div>
+      ${devOnly}
+    `;
+    container.appendChild(div);
   });
 }
 
-/* ===== Step 3: Compare ===== */
+function togglePairTag(e, tagId) {
+  const tag = document.getElementById(tagId);
+  const cb = tag.querySelector('input[type=checkbox]');
+  cb.checked = !cb.checked;
+  tag.classList.toggle('on', cb.checked);
+}
+
+function toggleDefaultTag(btn, spreadsheetId, sheetName, tagId) {
+  toggleDefault(btn, spreadsheetId, sheetName);
+  // Also visually update tag (starred = highlighted border)
+  const tag = document.getElementById(tagId);
+  if (tag) tag.style.borderStyle = btn.classList.contains('on') ? 'dashed' : '';
+  btn.title = btn.classList.contains('on') ? '取消默认' : '设为默认';
+}
+
+function toggleAllTabs(on) {
+  document.querySelectorAll('input[name="ptab"]').forEach(cb => {
+    cb.checked = on;
+    const tag = cb.closest('.sheet-tag');
+    if (tag) tag.classList.toggle('on', on);
+  });
+}
+
+/* ===== Step 3→4: Compare ===== */
 async function startCompare() {
-  const selected = [...document.querySelectorAll('input[name="sheet"]:checked')].map(c => c.value);
-  if (!selected.length) { alert('请至少选择一个标签页'); return; }
+  const checked = [...document.querySelectorAll('input[name="ptab"]:checked')];
+  if (!checked.length) { alert('请至少选择一个标签页'); return; }
 
   document.getElementById('card-results').classList.remove('hidden');
   document.getElementById('diff-content').innerHTML = '<div class="loading"><div class="spin"></div>正在比对数据，请稍候…</div>';
@@ -411,38 +568,45 @@ async function startCompare() {
   document.getElementById('merge-btn').disabled = true;
   S.changes = [];
 
+  // Build tasks: {pair, sheetName}
+  const tasks = checked.map(cb => ({
+    pair: S.loadedPairs[parseInt(cb.dataset.pi)],
+    sheetName: cb.closest('.sheet-tag').querySelector('.sheet-tag-name').textContent.trim(),
+  }));
+
   try {
-    for (const name of selected) {
+    for (const { pair, sheetName } of tasks) {
       const [devData, relData] = await Promise.all([
-        apiGetValues(S.devId, name),
-        apiGetValues(S.relId, name),
+        apiGetValues(pair.devId, sheetName),
+        apiGetValues(pair.relId, sheetName),
       ]);
-      S.changes.push(...compareSheet(devData, relData, S.keyCol, name));
+      const newChanges = compareSheet(devData, relData, pair.keyCol, sheetName);
+      newChanges.forEach(c => Object.assign(c, {
+        devId: pair.devId, relId: pair.relId,
+        configName: pair.configName,
+      }));
+      S.changes.push(...newChanges);
     }
     renderResults();
   } catch(e) {
     document.getElementById('diff-content').innerHTML =
-      `<div class="alert alert-error">比对失败：${esc(e.message)}</div>`;
+      `<div class="alert alert-error">比对失败：${esc(e?.result?.error?.message || e?.message || String(e))}</div>`;
   }
 }
 
 function compareSheet(devRows, relRows, keyCol, sheetName) {
   if (!devRows.length) return [];
   const header = devRows[0];
-  const changes = [];
-
-  // Build release index: key → {rowIndex (1-based in array), rowData}
   const relMap = new Map();
   for (let i = 1; i < relRows.length; i++) {
     const key = String(relRows[i]?.[keyCol] ?? '').trim();
     if (key) relMap.set(key, { rowIndex: i, rowData: relRows[i] });
   }
-
+  const changes = [];
   for (let i = 1; i < devRows.length; i++) {
     const devRow = devRows[i];
     const key = String(devRow?.[keyCol] ?? '').trim();
     if (!key) continue;
-
     const relEntry = relMap.get(key);
     if (!relEntry) {
       changes.push({ sheetName, type: 'new', keyValue: key, header, devRow, releaseRow: null, releaseRowIndex: null, changedCells: [], selected: true });
@@ -464,41 +628,44 @@ function compareSheet(devRows, relRows, keyCol, sheetName) {
 function renderResults() {
   const newCnt = S.changes.filter(c => c.type === 'new').length;
   const modCnt = S.changes.filter(c => c.type === 'modified').length;
-
   document.getElementById('stats-row').innerHTML = `
     <div class="stat"><div class="stat-n" style="color:var(--success)">${newCnt}</div><div class="stat-l">新增行</div></div>
     <div class="stat"><div class="stat-n" style="color:var(--warning)">${modCnt}</div><div class="stat-l">修改行</div></div>
-    <div class="stat"><div class="stat-n">${newCnt + modCnt}</div><div class="stat-l">总变更</div></div>
+    <div class="stat"><div class="stat-n">${newCnt+modCnt}</div><div class="stat-l">总变更</div></div>
   `;
 
   if (!S.changes.length) {
-    document.getElementById('diff-content').innerHTML = `
-      <div class="no-diff"><div class="icon">✅</div><div>两套表格完全一致，无需合并！</div></div>`;
-    updateSelCount();
-    return;
+    document.getElementById('diff-content').innerHTML = `<div class="no-diff"><div class="icon">✅</div><div>所有选中的标签页内容完全一致，无需合并！</div></div>`;
+    updateSelCount(); return;
   }
 
-  // Group by sheet
-  const bySheet = {};
-  S.changes.forEach(c => (bySheet[c.sheetName] = bySheet[c.sheetName] || []).push(c));
+  // Group by configName + sheetName
+  const groups = {};
+  S.changes.forEach(c => {
+    const key = `${c.configName}|||${c.sheetName}`;
+    (groups[key] = groups[key] || []).push(c);
+  });
 
   let html = '';
-  for (const [name, list] of Object.entries(bySheet)) {
+  for (const [key, list] of Object.entries(groups)) {
+    const [cfgName, sheetName] = key.split('|||');
     const nw = list.filter(c => c.type === 'new').length;
     const md = list.filter(c => c.type === 'modified').length;
+    const escapedSheet = esc(sheetName).replace(/'/g, "\\'");
     html += `
       <div class="diff-section">
         <div class="diff-section-title">
-          📋 ${esc(name)}
+          <span class="badge badge-cfg">${esc(cfgName)}</span>
+          📋 ${esc(sheetName)}
           ${nw ? `<span class="badge badge-new">+${nw} 新增</span>` : ''}
           ${md ? `<span class="badge badge-mod">~${md} 修改</span>` : ''}
         </div>
         <div class="tbl-wrap">
           <table class="diff">
             <thead><tr>
-              <th style="width:36px"><input type="checkbox" title="全选此表" checked onchange="selectSheet('${esc(name)}',this.checked)"></th>
+              <th style="width:36px"><input type="checkbox" title="全选此表" checked onchange="selectGroup('${esc(cfgName)}','${esc(sheetName)}',this.checked)"></th>
               <th>状态</th>
-              ${list[0].header.map((h,i) => `<th title="${esc(h)}">${esc(h) || colLetter(i)}</th>`).join('')}
+              ${list[0].header.map((h,i) => `<th title="${esc(h)}">${esc(h)||colLetter(i)}</th>`).join('')}
             </tr></thead>
             <tbody>${list.map(c => renderRow(c)).join('')}</tbody>
           </table>
@@ -513,47 +680,38 @@ function renderResults() {
 
 function renderRow(c) {
   const idx = S.changes.indexOf(c);
-  const cls = c.type === 'new' ? 'r-new' : 'r-mod';
   const badge = c.type === 'new'
     ? '<span class="sbadge sbadge-new">🟢 新增</span>'
     : '<span class="sbadge sbadge-mod">🟡 修改</span>';
-
   const cells = c.header.map((_, ci) => {
     const dv = esc(c.devRow[ci] ?? '');
     if (c.type === 'modified' && c.changedCells.includes(ci)) {
       const rv = esc(c.releaseRow[ci] ?? '');
-      return `<td class="c-mod" title="Release: ${rv}&#10;Dev: ${dv}">
-        <div class="cmp"><span class="cmp-old">${rv || '(空)'}</span><span class="cmp-new">${dv || '(空)'}</span></div>
-      </td>`;
+      return `<td class="c-mod" title="Release: ${rv}&#10;Dev: ${dv}"><div class="cmp"><span class="cmp-old">${rv||'(空)'}</span><span class="cmp-new">${dv||'(空)'}</span></div></td>`;
     }
     return `<td title="${dv}">${dv}</td>`;
   }).join('');
-
-  return `<tr class="${cls}">
+  return `<tr class="${c.type==='new'?'r-new':'r-mod'}">
     <td style="text-align:center"><input type="checkbox" class="chk" data-i="${idx}" ${c.selected?'checked':''} onchange="toggleOne(${idx},this.checked)"></td>
-    <td>${badge}</td>
-    ${cells}
+    <td>${badge}</td>${cells}
   </tr>`;
 }
 
-/* ===== Selection helpers ===== */
+/* ===== Selection ===== */
 function toggleOne(idx, v) { S.changes[idx].selected = v; updateSelCount(); }
-
 function selectAll(v) {
   S.changes.forEach(c => c.selected = v);
   document.querySelectorAll('.chk').forEach(cb => cb.checked = v);
-  document.querySelectorAll('thead input[type=checkbox]').forEach(cb => cb.checked = v);
+  document.querySelectorAll('table.diff thead input').forEach(cb => cb.checked = v);
   updateSelCount();
 }
-
 function selectByType(type) {
   S.changes.forEach(c => c.selected = c.type === type);
   document.querySelectorAll('.chk').forEach(cb => cb.checked = S.changes[+cb.dataset.i]?.selected);
   updateSelCount();
 }
-
-function selectSheet(name, v) {
-  S.changes.filter(c => c.sheetName === name).forEach(c => {
+function selectGroup(cfgName, sheetName, v) {
+  S.changes.filter(c => c.configName === cfgName && c.sheetName === sheetName).forEach(c => {
     c.selected = v;
     const i = S.changes.indexOf(c);
     const cb = document.querySelector(`.chk[data-i="${i}"]`);
@@ -561,90 +719,77 @@ function selectSheet(name, v) {
   });
   updateSelCount();
 }
-
 function updateSelCount() {
   const sel = S.changes.filter(c => c.selected).length;
   document.getElementById('sel-count').textContent = `已选 ${sel} / ${S.changes.length} 项`;
 }
 
-/* ===== Step 4: Merge ===== */
+/* ===== Merge ===== */
 async function executeMerge() {
   const toMerge = S.changes.filter(c => c.selected);
   if (!toMerge.length) { alert('请选择至少一项变更'); return; }
+  const newCnt = toMerge.filter(c => c.type==='new').length;
+  const modCnt = toMerge.filter(c => c.type==='modified').length;
+  if (!confirm(`即将合并到 Release 表格：\n\n  🟢 新增 ${newCnt} 行\n  🟡 修改 ${modCnt} 行\n\n此操作将直接写入 Release 表格，建议操作前先备份。\n\n确认继续吗？`)) return;
 
-  const newCnt = toMerge.filter(c => c.type === 'new').length;
-  const modCnt = toMerge.filter(c => c.type === 'modified').length;
-  if (!confirm(
-    `即将合并到 Release 表格：\n\n  🟢 新增 ${newCnt} 行\n  🟡 修改 ${modCnt} 行\n\n` +
-    `此操作将直接写入 Release 表格，建议操作前先备份。\n\n确认继续吗？`
-  )) return;
-
-  const logWrap = document.getElementById('merge-log-wrap');
-  const logBox  = document.getElementById('log-box');
-  logWrap.classList.remove('hidden');
-  logBox.innerHTML = '';
+  document.getElementById('merge-log-wrap').classList.remove('hidden');
+  document.getElementById('log-box').innerHTML = '';
   document.getElementById('merge-btn').disabled = true;
 
-  const log = (msg, cls = 'inf') => {
-    logBox.innerHTML += `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
-    logBox.scrollTop = logBox.scrollHeight;
+  const log = (msg, cls='inf') => {
+    const lb = document.getElementById('log-box');
+    lb.innerHTML += `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+    lb.scrollTop = lb.scrollHeight;
   };
-
   log(`开始合并，共 ${toMerge.length} 项…`);
 
-  // Group by sheet
-  const bySheet = {};
+  // Group by relId + sheetName
+  const byRelSheet = {};
   toMerge.forEach(c => {
-    bySheet[c.sheetName] = bySheet[c.sheetName] || { mod: [], new: [] };
-    bySheet[c.sheetName][c.type === 'new' ? 'new' : 'mod'].push(c);
+    const k = `${c.relId}|||${c.sheetName}`;
+    byRelSheet[k] = byRelSheet[k] || { relId: c.relId, sheetName: c.sheetName, configName: c.configName, mod: [], new: [] };
+    byRelSheet[k][c.type === 'new' ? 'new' : 'mod'].push(c);
   });
 
   let errCount = 0;
-
-  for (const [sheetName, { mod, new: nw }] of Object.entries(bySheet)) {
-    log(`处理标签页：${sheetName}`);
-
-    // --- Batch update modified rows ---
+  for (const { relId, sheetName, configName, mod, new: nw } of Object.values(byRelSheet)) {
+    log(`处理 [${configName}] → ${sheetName}`);
     if (mod.length) {
       try {
-        const data = mod.map(c => {
-          // releaseRowIndex is array index (1-based, skipped header), sheet row = releaseRowIndex + 1
-          const sheetRow = c.releaseRowIndex + 1;
-          const vals = c.header.map((_, ci) => c.devRow[ci] ?? '');
-          return { range: `'${sheetName.replace(/'/g,"''")}'!A${sheetRow}`, values: [vals] };
-        });
-        await apiBatchUpdate(S.relId, data);
-        log(`✓ 已更新 ${mod.length} 行修改数据`, 'ok');
+        const data = mod.map(c => ({
+          range: `'${sheetName.replace(/'/g,"''")}'!A${c.releaseRowIndex + 1}`,
+          values: [c.header.map((_, ci) => c.devRow[ci] ?? '')],
+        }));
+        await apiBatchUpdate(relId, data);
+        log(`✓ 已更新 ${mod.length} 行`, 'ok');
       } catch(e) {
-        log(`✗ 更新修改数据失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
+        log(`✗ 更新失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
       }
     }
-
-    // --- Append new rows ---
     if (nw.length) {
       try {
         const rows = nw.map(c => c.header.map((_, ci) => c.devRow[ci] ?? ''));
-        await apiAppend(S.relId, sheetName, rows);
-        log(`✓ 已追加 ${nw.length} 行新数据`, 'ok');
+        await apiAppend(relId, sheetName, rows);
+        log(`✓ 已追加 ${nw.length} 行`, 'ok');
       } catch(e) {
-        log(`✗ 追加新行失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
+        log(`✗ 追加失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
       }
     }
   }
 
   if (errCount === 0) {
-    log(`🎉 合并完成，全部成功！`, 'ok');
-    setTimeout(() => {
-      if (confirm('合并成功！是否重新比对以验证结果？')) startCompare();
-    }, 400);
+    log('🎉 合并完成，全部成功！', 'ok');
+    setTimeout(() => { if (confirm('合并成功！是否重新比对以验证结果？')) startCompare(); }, 400);
   } else {
     log(`⚠️ 合并完成，但有 ${errCount} 个错误，请检查上方日志`, 'err');
   }
-
   document.getElementById('merge-btn').disabled = false;
 }
+
+/* ===== Init ===== */
+document.addEventListener('DOMContentLoaded', loadSavedConfigs);
 </script>
 </body>
 </html>
