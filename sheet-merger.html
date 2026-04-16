@@ -336,7 +336,7 @@ async function apiBatchUpdate(spreadsheetId, data) {
 async function apiAppend(spreadsheetId, sheetName, values) {
   await gapi.client.sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: `'${sheetName.replace(/'/g, "''")}' !A:A`,
+    range: `'${sheetName.replace(/'/g, "''")}'!A:A`,
     valueInputOption: 'RAW',
     insertDataOption: 'INSERT_ROWS',
     resource: { values },
@@ -611,12 +611,12 @@ async function executeMerge() {
           // releaseRowIndex is array index (1-based, skipped header), sheet row = releaseRowIndex + 1
           const sheetRow = c.releaseRowIndex + 1;
           const vals = c.header.map((_, ci) => c.devRow[ci] ?? '');
-          return { range: `'${sheetName.replace(/'/g,"''")}' !A${sheetRow}`, values: [vals] };
+          return { range: `'${sheetName.replace(/'/g,"''")}'!A${sheetRow}`, values: [vals] };
         });
         await apiBatchUpdate(S.relId, data);
         log(`✓ 已更新 ${mod.length} 行修改数据`, 'ok');
       } catch(e) {
-        log(`✗ 更新修改数据失败：${e.message}`, 'err');
+        log(`✗ 更新修改数据失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
       }
     }
@@ -628,7 +628,7 @@ async function executeMerge() {
         await apiAppend(S.relId, sheetName, rows);
         log(`✓ 已追加 ${nw.length} 行新数据`, 'ok');
       } catch(e) {
-        log(`✗ 追加新行失败：${e.message}`, 'err');
+        log(`✗ 追加新行失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
       }
     }
