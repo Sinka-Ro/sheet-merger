@@ -312,6 +312,33 @@ function handleAuth() {
   S.tokenClient.requestAccessToken();
 }
 
+/* ===== Rate-limit helpers ===== */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function withRetry(fn, maxRetries = 4) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch(e) {
+      const code  = e?.result?.error?.code;
+      const msg   = e?.result?.error?.message || e?.message || '';
+      const isQuota = code === 429 || msg.includes('Quota exceeded') || msg.includes('RESOURCE_EXHAUSTED');
+      if (isQuota && attempt < maxRetries) {
+        const wait = Math.pow(2, attempt + 1) * 1000; // 2s 4s 8s 16s
+        console.warn(`[RateLimit] retry ${attempt+1}/${maxRetries} after ${wait}ms`);
+        // Show a brief toast in the diff area without replacing content
+        const el = document.getElementById('diff-content');
+        const prev = el.innerHTML;
+        el.innerHTML = `<div class="alert alert-warn">⏳ 触发 API 频率限制，等待 ${wait/1000}s 后自动重试（第 ${attempt+1} 次）…</div>`;
+        await sleep(wait);
+        el.innerHTML = prev;
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
 /* ===== Utils ===== */
 function extractId(input) {
   const m = (input || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
@@ -477,15 +504,19 @@ function loadSavedConfigs() {
 
 /* ===== API wrappers ===== */
 async function apiGetMeta(spreadsheetId) {
-  const r = await gapi.client.sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
-  return r.result;
+  return withRetry(async () => {
+    const r = await gapi.client.sheets.spreadsheets.get({ spreadsheetId, fields: 'sheets.properties' });
+    return r.result;
+  });
 }
 async function apiGetValues(spreadsheetId, sheetName) {
-  const r = await gapi.client.sheets.spreadsheets.values.get({
-    spreadsheetId,
-    range: `'${sheetName.replace(/'/g, "''")}'`,
+  return withRetry(async () => {
+    const r = await gapi.client.sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: `'${sheetName.replace(/'/g, "''")}'`,
+    });
+    return r.result.values || [];
   });
-  return r.result.values || [];
 }
 async function apiBatchUpdate(spreadsheetId, data) {
   await gapi.client.sheets.spreadsheets.values.batchUpdate({
@@ -628,17 +659,27 @@ async function startCompare() {
   }));
 
   try {
-    for (const { pair, sheetName } of tasks) {
-      const [devData, relData] = await Promise.all([
-        apiGetValues(pair.devId, sheetName),
-        apiGetValues(pair.relId, sheetName),
-      ]);
+    for (let i = 0; i < tasks.length; i++) {
+      const { pair, sheetName } = tasks[i];
+
+      // Progress indicator
+      document.getElementById('diff-content').innerHTML =
+        `<div class="loading"><div class="spin"></div>比对中 (${i+1}/${tasks.length})：<b>${esc(pair.configName)}</b> → ${esc(sheetName)}…</div>`;
+
+      // Sequential reads to respect quota (dev first, then release)
+      const devData = await apiGetValues(pair.devId, sheetName);
+      await sleep(600); // stay within 60 reads/min
+      const relData = await apiGetValues(pair.relId, sheetName);
+
       const newChanges = compareSheet(devData, relData, pair.keyCol, sheetName);
       newChanges.forEach(c => Object.assign(c, {
         devId: pair.devId, relId: pair.relId,
         configName: pair.configName,
       }));
       S.changes.push(...newChanges);
+
+      // Throttle between sheets (skip wait on last item)
+      if (i < tasks.length - 1) await sleep(600);
     }
     renderResults();
   } catch(e) {
