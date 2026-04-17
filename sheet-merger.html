@@ -621,7 +621,12 @@ async function loadAllSheets() {
   let ok = 0, errors = [];
   results.forEach((r, i) => {
     if (r.status === 'fulfilled') { S.loadedPairs.push(r.value); ok++; }
-    else errors.push(`第 ${i+1} 行：${r.reason?.message || r.reason}`);
+    else {
+      const e = r.reason;
+      const msg = e?.result?.error?.message || e?.message || JSON.stringify(e);
+      const name = rows[i]?.name || `第 ${i+1} 行`;
+      errors.push(`[${name}]：${msg}`);
+    }
   });
 
   if (errors.length) {
