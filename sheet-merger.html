@@ -71,6 +71,7 @@ table.cfg-table th{background:#f8fafc;padding:8px 12px;text-align:left;font-weig
 table.cfg-table td{padding:6px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
 table.cfg-table tr:last-child td{border-bottom:none}
 table.cfg-table tr:hover td{background:#fafafa}
+.cfg-table .col-chk{width:36px;text-align:center}
 .cfg-table .col-name{width:130px}
 .cfg-table .col-url{min-width:220px}
 .cfg-table .col-key{width:80px}
@@ -182,6 +183,7 @@ table.diff td.c-mod{background:var(--mod-cell)}
       <table class="cfg-table">
         <thead>
           <tr>
+            <th class="col-chk"><input type="checkbox" id="chk-all-cfg" title="全选/取消" checked onchange="toggleAllCfg(this.checked)"></th>
             <th class="col-name">配置名称</th>
             <th class="col-url">Dev 表格</th>
             <th class="col-url">Release 表格</th>
@@ -398,9 +400,13 @@ function toggleDefault(btn, spreadsheetId, sheetName) {
 function addCfgRow(data = {}) {
   const id = ++cfgIdSeq;
   const keyCol = data.keyCol !== undefined ? parseInt(data.keyCol) : 0;
+  const checked = data.enabled !== false; // default checked
   const tr = document.createElement('tr');
   tr.dataset.id = id;
   tr.innerHTML = `
+    <td class="col-chk">
+      <input type="checkbox" class="cfg-chk" ${checked ? 'checked' : ''} onchange="syncAllCfgChk()">
+    </td>
     <td class="col-name">
       <input type="text" class="cfg-name" placeholder="如：道具配置" value="${esc(data.name||'')}">
     </td>
@@ -447,14 +453,26 @@ function removeCfgRow(btn) {
   scheduleAutoSave();
 }
 
-function getCfgRows() {
-  return [...document.querySelectorAll('#cfg-tbody tr')].map(tr => ({
-    id: tr.dataset.id,
-    name: tr.querySelector('.cfg-name').value.trim(),
-    devUrl: tr.querySelector('.cfg-dev').value.trim(),
-    relUrl: tr.querySelector('.cfg-rel').value.trim(),
-    keyCol: parseInt(tr.querySelector('.cfg-key').value),
-  })).filter(c => c.devUrl || c.relUrl);
+function getCfgRows({ onlyChecked = false } = {}) {
+  return [...document.querySelectorAll('#cfg-tbody tr')]
+    .map(tr => ({
+      id: tr.dataset.id,
+      enabled: tr.querySelector('.cfg-chk')?.checked !== false,
+      name: tr.querySelector('.cfg-name').value.trim(),
+      devUrl: tr.querySelector('.cfg-dev').value.trim(),
+      relUrl: tr.querySelector('.cfg-rel').value.trim(),
+      keyCol: parseInt(tr.querySelector('.cfg-key').value),
+    }))
+    .filter(c => (c.devUrl || c.relUrl) && (!onlyChecked || c.enabled));
+}
+
+function toggleAllCfg(checked) {
+  document.querySelectorAll('#cfg-tbody .cfg-chk').forEach(cb => cb.checked = checked);
+}
+function syncAllCfgChk() {
+  const all = [...document.querySelectorAll('#cfg-tbody .cfg-chk')];
+  document.getElementById('chk-all-cfg').checked = all.length > 0 && all.every(cb => cb.checked);
+  scheduleAutoSave();
 }
 
 // Debounced auto-save (triggered by any input change in config table)
@@ -489,9 +507,11 @@ function loadSavedConfigs() {
     }
   } catch(e) { addCfgRow(); }
 
-  // Auto-save on any input change in config table
+  // Auto-save on any input/change in config table (incl. checkboxes)
   document.getElementById('cfg-tbody').addEventListener('input', scheduleAutoSave);
   document.getElementById('cfg-tbody').addEventListener('change', scheduleAutoSave);
+  // Sync header checkbox state
+  syncAllCfgChk();
 
   // Try restore saved token → auto-show config card
   const tokenData = getSavedToken();
@@ -536,8 +556,8 @@ async function apiAppend(spreadsheetId, sheetName, values) {
 
 /* ===== Step 2: Load All Sheets ===== */
 async function loadAllSheets() {
-  const rows = getCfgRows();
-  if (!rows.length) { showMsg('load-msg', 'error', '请至少填写一行配置'); return; }
+  const rows = getCfgRows({ onlyChecked: true });
+  if (!rows.length) { showMsg('load-msg', 'error', '请至少勾选一行配置'); return; }
 
   showMsg('load-msg', 'info', '<div class="loading"><div class="spin"></div>正在加载表格信息…</div>');
   S.loadedPairs = [];
