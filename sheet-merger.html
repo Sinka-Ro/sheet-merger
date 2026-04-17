@@ -150,6 +150,19 @@ table.diff td.c-mod{background:var(--mod-cell)}
 /* Log */
 .log-box{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:12px 16px;font-family:'Courier New',monospace;font-size:.78rem;max-height:220px;overflow-y:auto;margin-top:12px;line-height:1.7}
 .log-box .ok{color:#4ade80}.log-box .err{color:#f87171}.log-box .inf{color:#60a5fa}
+/* History */
+.hist-empty{text-align:center;padding:32px;color:var(--muted);font-size:.875rem}
+.hist-entry{border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.hist-entry-header{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;background:#fafcff;transition:background .15s;user-select:none}
+.hist-entry-header:hover{background:#f1f5f9}
+.hist-icon{font-size:1rem;flex-shrink:0}
+.hist-time{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.hist-summary{flex:1;font-size:.83rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hist-chevron{color:var(--muted);font-size:.75rem;transition:transform .2s;flex-shrink:0}
+.hist-entry.open .hist-chevron{transform:rotate(180deg)}
+.hist-detail{display:none;border-top:1px solid var(--border)}
+.hist-entry.open .hist-detail{display:block}
+.hist-detail .log-box{border-radius:0;max-height:180px;margin:0}
 
 /* Loading */
 .loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.85rem;padding:12px 0}
@@ -254,6 +267,17 @@ table.diff td.c-mod{background:var(--mod-cell)}
       <div style="font-weight:700;margin-top:16px;margin-bottom:6px">执行日志</div>
       <div class="log-box" id="log-box"></div>
     </div>
+  </div>
+
+  <!-- History Card -->
+  <div class="card" id="card-history" style="display:none">
+    <div class="card-title" style="margin-bottom:12px">
+      📋 合并历史记录
+      <span style="font-size:.78rem;font-weight:400;color:var(--muted);margin-left:4px">· 存储在本地浏览器，最多保留 100 条</span>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost btn-sm" onclick="clearHistory()">清空历史</button>
+    </div>
+    <div id="hist-list"></div>
   </div>
 
 </div>
@@ -868,6 +892,61 @@ function setDisplayFilter(type) {
 }
 
 /* ===== Merge ===== */
+/* ===== Merge History ===== */
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('sheet-merger-history') || '[]'); } catch { return []; }
+}
+function saveHistory(entries) {
+  localStorage.setItem('sheet-merger-history', JSON.stringify(entries.slice(0, 100)));
+}
+function addHistoryEntry(entry) {
+  const list = getHistory();
+  list.unshift(entry); // newest first
+  saveHistory(list);
+  renderHistory();
+}
+function clearHistory() {
+  if (!confirm('确认清空所有合并历史记录？')) return;
+  localStorage.removeItem('sheet-merger-history');
+  renderHistory();
+}
+function toggleHistEntry(id) {
+  document.getElementById(`he-${id}`)?.classList.toggle('open');
+}
+function renderHistory() {
+  const list = getHistory();
+  const card = document.getElementById('card-history');
+  const el   = document.getElementById('hist-list');
+  if (!list.length) {
+    card.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  card.style.display = '';
+  el.innerHTML = list.map(e => {
+    const icon   = e.status === 'success' ? '✅' : e.status === 'partial' ? '⚠️' : '❌';
+    const cfgStr = e.configs.join('、');
+    const logHtml = e.logs.map(l => `<div class="${l.cls}">${esc(l.msg)}</div>`).join('');
+    return `
+      <div class="hist-entry" id="he-${e.id}">
+        <div class="hist-entry-header" onclick="toggleHistEntry('${e.id}')">
+          <span class="hist-icon">${icon}</span>
+          <span class="hist-time">${e.time}</span>
+          <div class="hist-summary">
+            <span style="font-weight:600">${esc(cfgStr)}</span>
+            ${e.newCnt  ? `<span class="badge badge-new">+${e.newCnt} 新增</span>` : ''}
+            ${e.modCnt  ? `<span class="badge badge-mod">~${e.modCnt} 修改</span>` : ''}
+            ${e.errCnt  ? `<span class="badge" style="background:#fee2e2;color:#991b1b">${e.errCnt} 错误</span>` : ''}
+          </div>
+          <span class="hist-chevron">▼</span>
+        </div>
+        <div class="hist-detail">
+          <div class="log-box">${logHtml}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 async function executeMerge() {
   const toMerge = S.changes.filter(c => c.selected);
   if (!toMerge.length) { alert('请选择至少一项变更'); return; }
@@ -879,10 +958,16 @@ async function executeMerge() {
   document.getElementById('log-box').innerHTML = '';
   document.getElementById('merge-btn').disabled = true;
 
+  // Collect logs for history
+  const histLogs = [];
+  const startTime = new Date();
+
   const log = (msg, cls='inf') => {
+    const ts = new Date().toLocaleTimeString();
     const lb = document.getElementById('log-box');
-    lb.innerHTML += `<div class="${cls}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+    lb.innerHTML += `<div class="${cls}">[${ts}] ${msg}</div>`;
     lb.scrollTop = lb.scrollHeight;
+    histLogs.push({ msg: `[${ts}] ${msg}`, cls });
   };
   log(`开始合并，共 ${toMerge.length} 项…`);
 
@@ -895,6 +980,7 @@ async function executeMerge() {
   });
 
   let errCount = 0;
+  let actualNew = 0, actualMod = 0;
   for (const { relId, sheetName, configName, mod, new: nw } of Object.values(byRelSheet)) {
     log(`处理 [${configName}] → ${sheetName}`);
     if (mod.length) {
@@ -905,6 +991,7 @@ async function executeMerge() {
         }));
         await apiBatchUpdate(relId, data);
         log(`✓ 已更新 ${mod.length} 行`, 'ok');
+        actualMod += mod.length;
       } catch(e) {
         log(`✗ 更新失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
@@ -915,6 +1002,7 @@ async function executeMerge() {
         const rows = nw.map(c => c.header.map((_, ci) => c.devRow[ci] ?? ''));
         await apiAppend(relId, sheetName, rows);
         log(`✓ 已追加 ${nw.length} 行`, 'ok');
+        actualNew += nw.length;
       } catch(e) {
         log(`✗ 追加失败：${e?.result?.error?.message || e?.message || JSON.stringify(e)}`, 'err');
         errCount++;
@@ -922,17 +1010,37 @@ async function executeMerge() {
     }
   }
 
-  if (errCount === 0) {
+  const status = errCount === 0 ? 'success' : (actualNew + actualMod > 0 ? 'partial' : 'error');
+  if (status === 'success') {
     log('🎉 合并完成，全部成功！', 'ok');
-    setTimeout(() => { if (confirm('合并成功！是否重新比对以验证结果？')) startCompare(); }, 400);
   } else {
-    log(`⚠️ 合并完成，但有 ${errCount} 个错误，请检查上方日志`, 'err');
+    log(`⚠️ 合并完成，但有 ${errCount} 个错误`, 'err');
   }
+
+  // Save to history
+  const cfgNames = [...new Set(toMerge.map(c => c.configName))];
+  addHistoryEntry({
+    id: startTime.getTime(),
+    time: startTime.toLocaleString(),
+    configs: cfgNames,
+    newCnt: actualNew,
+    modCnt: actualMod,
+    errCnt: errCount,
+    status,
+    logs: histLogs,
+  });
+
   document.getElementById('merge-btn').disabled = false;
+  if (status === 'success') {
+    setTimeout(() => { if (confirm('合并成功！是否重新比对以验证结果？')) startCompare(); }, 400);
+  }
 }
 
 /* ===== Init ===== */
-document.addEventListener('DOMContentLoaded', loadSavedConfigs);
+document.addEventListener('DOMContentLoaded', () => {
+  loadSavedConfigs();
+  renderHistory();
+});
 // Save configs on page close/refresh as a last resort
 window.addEventListener('beforeunload', () => {
   const configs = getCfgRows();
