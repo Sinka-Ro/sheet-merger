@@ -108,9 +108,21 @@ table.cfg-table tr:hover td{background:#fafafa}
 .stat-n{font-size:1.6rem;font-weight:800}
 .stat-l{font-size:.72rem;color:var(--muted);margin-top:2px}
 
-.act-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 14px}
+.act-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 6px}
 .act-bar .spacer{flex:1}
 #sel-count{font-size:.8rem;color:var(--muted)}
+/* filter bar */
+.filter-bar{display:flex;gap:0;align-items:center;padding:0 0 12px;flex-wrap:wrap}
+.filter-bar .filter-label{font-size:.8rem;color:var(--muted);margin-right:8px}
+.fbtn{padding:5px 14px;border:1.5px solid var(--border);background:#fff;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s}
+.fbtn:first-of-type{border-radius:7px 0 0 7px}
+.fbtn:last-of-type{border-radius:0 7px 7px 0}
+.fbtn+.fbtn{border-left:none}
+.fbtn.active{background:var(--primary);border-color:var(--primary);color:#fff;z-index:1}
+.fbtn:not(.active):hover{background:#f8fafc;color:var(--text)}
+/* display filter via CSS */
+#diff-content.show-new tr.r-mod{display:none}
+#diff-content.show-modified tr.r-new{display:none}
 
 .diff-section{margin-bottom:28px}
 .diff-section-title{font-size:.9rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
@@ -230,6 +242,12 @@ table.diff td.c-mod{background:var(--mod-cell)}
       <span id="sel-count"></span>
       <div class="spacer"></div>
       <button class="btn btn-success" id="merge-btn" onclick="executeMerge()" disabled>▶ 合并选中项到 Release</button>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">显示：</span>
+      <button class="fbtn active" id="fb-all"      onclick="setDisplayFilter('all')">全部</button>
+      <button class="fbtn"        id="fb-new"      onclick="setDisplayFilter('new')">只看新增</button>
+      <button class="fbtn"        id="fb-modified" onclick="setDisplayFilter('modified')">只看修改</button>
     </div>
     <div id="diff-content"></div>
     <div id="merge-log-wrap" class="hidden">
@@ -702,6 +720,7 @@ async function startCompare() {
       if (i < tasks.length - 1) await sleep(600);
     }
     renderResults();
+    setDisplayFilter('all'); // reset filter on each new compare
   } catch(e) {
     document.getElementById('diff-content').innerHTML =
       `<div class="alert alert-error">比对失败：${esc(e?.result?.error?.message || e?.message || String(e))}</div>`;
@@ -836,6 +855,16 @@ function selectGroup(cfgName, sheetName, v) {
 function updateSelCount() {
   const sel = S.changes.filter(c => c.selected).length;
   document.getElementById('sel-count').textContent = `已选 ${sel} / ${S.changes.length} 项`;
+}
+
+function setDisplayFilter(type) {
+  const el = document.getElementById('diff-content');
+  el.classList.remove('show-new', 'show-modified');
+  if (type === 'new')      el.classList.add('show-new');
+  if (type === 'modified') el.classList.add('show-modified');
+  ['all','new','modified'].forEach(t =>
+    document.getElementById(`fb-${t}`)?.classList.toggle('active', t === type)
+  );
 }
 
 /* ===== Merge ===== */
